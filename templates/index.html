@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高校专业综合评分系统 v6.1 — 选专业决策工具 | 124专业 · AI分析 · 智能建议</title>
+<style>
+/* ═══════════════ CSS Variables & Theme ═══════════════ */
+:root {
+  --bg: #f1f5f9; --bg2: #e2e8f0; --card: #ffffff; --card2: #f8fafc;
+  --text: #0f172a; --text2: #334155; --muted: #64748b;
+  --border: #e2e8f0; --border2: #cbd5e1;
+  --primary: #6366f1; --primary-hover: #4f46e5; --primary-light: #eef2ff;
+  --accent: #06b6d4; --accent-light: #ecfeff;
+  --success: #10b981; --success-light: #d1fae5;
+  --warning: #f59e0b; --warning-light: #fef3c7;
+  --danger: #ef4444; --danger-light: #fee2e2;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,.1), 0 4px 10px rgba(0,0,0,.06);
+  --shadow-xl: 0 20px 50px rgba(0,0,0,.15);
+  --radius-sm: 8px; --radius: 12px; --radius-lg: 16px; --radius-xl: 24px;
+  --transition: 0.2s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --bg: #0f172a; --bg2: #1e293b; --card: #1e293b; --card2: #334155;
+  --text: #f1f5f9; --text2: #cbd5e1; --muted: #94a3b8;
+  --border: #334155; --border2: #475569;
+  --primary: #818cf8; --primary-hover: #6366f1; --primary-light: #1e1b4b;
+  --accent: #22d3ee; --accent-light: #0c343d;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.3); --shadow: 0 1px 3px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.4); --shadow-lg: 0 10px 25px rgba(0,0,0,.5);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh;
+  transition: background var(--transition), color var(--transition);
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ═══════════════ Header ═══════════════ */
+.header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 20%, #312e81 45%, #4f46e5 70%, #06b6d4 100%);
+  color: white; padding: 36px 24px 28px; text-align: center; position: relative; overflow: hidden;
+}
+.header::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 20% 80%, rgba(99,102,241,.3) 0%, transparent 50%),
+              radial-gradient(circle at 80% 20%, rgba(6,182,212,.2) 0%, transparent 50%);
+  animation: headerPulse 8s ease-in-out infinite;
+}
+@keyframes headerPulse {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(2%,-1%) scale(1.02); }
+}
+.header-content { position: relative; z-index: 1; }
+.header h1 { font-size: 2.2rem; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 6px; }
+.header p { opacity: .85; font-size: 1rem; max-width: 700px; margin: 0 auto; }
+.header-stats { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.header-stat { background: rgba(255,255,255,.15); backdrop-filter: blur(10px); padding: 10px 20px;
+  border-radius: 20px; font-weight: 700; font-size: .92rem; }
+.header-stat span { font-size: 1.3rem; margin-right: 4px; }
+.theme-toggle { position: absolute; top: 16px; right: 24px; z-index: 2;
+  background: rgba(255,255,255,.2); border: none; color: white; width: 40px; height: 40px;
+  border-radius: 50%; cursor: pointer; font-size: 1.2rem; transition: var(--transition); }
+.theme-toggle:hover { background: rgba(255,255,255,.35); transform: scale(1.1); }
+
+/* ═══════════════ Tab Navigation ═══════════════ */
+.nav-bar { position: sticky; top: 0; z-index: 100; background: var(--card); border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm); backdrop-filter: blur(10px); }
+.nav-inner { max-width: 1400px; margin: 0 auto; display: flex; gap: 0; padding: 0 20px; overflow-x: auto; }
+.nav-btn { padding: 16px 24px; border: none; background: none; font-size: .93rem; font-weight: 600;
+  color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px;
+  white-space: nowrap; transition: var(--transition); display: flex; align-items: center; gap: 6px; }
+.nav-btn:hover { color: var(--text); background: var(--card2); }
+.nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ═══════════════ Main Container ═══════════════ */
+.main { max-width: 1400px; margin: 0 auto; padding: 24px 20px; }
+.tab-panel { display: none; animation: fadeIn .3s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══════════════ Cards ═══════════════ */
+.card {
+  background: var(--card); border-radius: var(--radius-lg); padding: 24px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px; transition: var(--transition);
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+.card-header h3 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+/* ═══════════════ Category Pills ═══════════════ */
+.cat-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.cat-pill { padding: 8px 18px; border: 2px solid var(--border); border-radius: 24px;
+  background: var(--card); cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--text2);
+  transition: var(--transition); white-space: nowrap; }
+.cat-pill:hover { border-color: var(--primary); color: var(--primary); }
+.cat-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* ═══════════════ Search ═══════════════ */
+.search-wrap { position: relative; margin-bottom: 16px; }
+.search-input { width: 100%; padding: 12px 44px 12px 16px; border: 2px solid var(--border);
+  border-radius: var(--radius); font-size: .95rem; background: var(--card); color: var(--text);
+  transition: var(--transition); outline: none; }
+.search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+.search-input::placeholder { color: var(--muted); }
+.search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; }
+.search-results { position: absolute; top: 100%; left: 0; right: 0; background: var(--card);
+  border: 2px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius);
+  max-height: 300px; overflow-y: auto; z-index: 50; display: none; box-shadow: var(--shadow-lg); }
+.search-results.show { display: block; }
+.search-item { padding: 10px 16px; cursor: pointer; transition: var(--transition); border-bottom: 1px solid var(--border); }
+.search-item:hover { background: var(--primary-light); }
+.search-item .name { font-weight: 600; }
+.search-item .cat { font-size: .8rem; color: var(--muted); }
+
+/* ═══════════════ Weight Sliders ═══════════════ */
+.weight-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.weight-item label { display: flex; justify-content: space-between; font-weight: 600; font-size: .85rem; margin-bottom: 4px; }
+.weight-item input[type=range] { width: 100%; accent-color: var(--primary); height: 6px; }
+.weight-item .w-val { color: var(--primary); font-weight: 700; font-size: .9rem; }
+
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.preset-card { padding: 14px 18px; border: 2px solid var(--border); border-radius: var(--radius);
+  cursor: pointer; transition: var(--transition); background: var(--card); position: relative; }
+.preset-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.preset-card.active { border-color: var(--primary); background: var(--primary-light); }
+.preset-card .preset-name { font-weight: 700; font-size: .93rem; margin-bottom: 2px; }
+.preset-card .preset-desc { font-size: .8rem; color: var(--muted); }
+.preset-card .preset-badge { position: absolute; top: 8px; right: 10px; font-size: .75rem; color: var(--primary); font-weight: 700; opacity: 0; }
+.preset-card.active .preset-badge { opacity: 1; }
+
+/* ═══════════════ Rank List ═══════════════ */
+.rank-list { display: flex; flex-direction: column; gap: 10px; }
+.rank-item { display: flex; align-items: center; gap: 14px; background: var(--card); padding: 14px 18px;
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); cursor: pointer; transition: var(--transition);
+  border-left: 4px solid transparent; position: relative; }
+.rank-item:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.rank-item.top1 { border-left-color: #f59e0b; background: linear-gradient(90deg, #fffbeb 0%, var(--card) 30%); }
+.rank-item.top2 { border-left-color: #94a3b8; }
+.rank-item.top3 { border-left-color: #d97706; }
+.rank-num { font-size: 1.4rem; font-weight: 900; min-width: 42px; text-align: center; }
+.rank-num.gold { color: #f59e0b; } .rank-num.silver { color: #94a3b8; } .rank-num.bronze { color: #d97706; }
+.rank-info { flex: 1; min-width: 0; }
+.rank-name { font-weight: 700; font-size: 1.02rem; display: flex; align-items: center; gap: 6px; }
+.rank-sub { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+.rank-mini-scores { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.rank-mini-scores span { font-size: .75rem; color: var(--text2); background: var(--card2); padding: 2px 8px; border-radius: 4px; }
+.rank-final { font-size: 1.6rem; font-weight: 900; min-width: 70px; text-align: right; }
+.score-high { color: var(--success); } .score-mid { color: var(--warning); } .score-low { color: var(--danger); }
+
+.fav-star { background: none; border: none; font-size: 1.3rem; cursor: pointer; padding: 4px;
+  transition: var(--transition); opacity: .3; }
+.fav-star.active { opacity: 1; }
+.rank-item:hover .fav-star { opacity: .6; }
+.rank-item:hover .fav-star.active { opacity: 1; }
+
+/* ═══════════════ Badges ═══════════════ */
+.badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 10px; border-radius: 12px;
+  font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.badge-trend-up { background: var(--success-light); color: #065f46; }
+.badge-trend-down { background: var(--danger-light); color: #991b1b; }
+.badge-trend-stable { background: var(--card2); color: var(--muted); }
+.badge-ai-low { background: var(--success-light); color: #065f46; }
+.badge-ai-mid { background: var(--warning-light); color: #92400e; }
+.badge-ai-high { background: var(--danger-light); color: #991b1b; }
+.badge-cat { background: var(--primary-light); color: var(--primary); }
+
+.degree-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+.deg-btn { padding: 8px 20px; border: 2px solid var(--border); border-radius: 20px;
+  background: var(--card); cursor: pointer; font-size: .9rem; font-weight: 600;
+  color: var(--text2); transition: var(--transition); }
+.deg-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+.deg-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+/* ═══════════════ Detail Modal ═══════════════ */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55);
+  z-index: 1000; justify-content: center; align-items: flex-start; padding: 30px 16px;
+  overflow-y: auto; backdrop-filter: blur(4px); }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border-radius: var(--radius-xl); max-width: 800px; width: 100%;
+  box-shadow: var(--shadow-xl); position: relative; animation: modalIn .25s ease; }
+@keyframes modalIn { from { opacity: 0; transform: scale(.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-close { position: absolute; top: 14px; right: 16px; background: var(--card2); border: none;
+  width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+  transition: var(--transition); color: var(--muted); z-index: 10; }
+.modal-close:hover { background: var(--danger-light); color: var(--danger); }
+.modal-header { padding: 28px 28px 0; }
+.modal-header h2 { font-size: 1.6rem; font-weight: 800; }
+.modal-header .meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.modal-body { padding: 20px 28px 28px; }
+.modal-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 18px; }
+.modal-tab { padding: 10px 20px; border: none; background: none; font-weight: 600; cursor: pointer;
+  color: var(--muted); font-size: .88rem; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: var(--transition); }
+.modal-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.modal-section { display: none; }
+.modal-section.active { display: block; }
+.modal-section h4 { font-size: 1.05rem; margin-bottom: 10px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+.modal-section p { margin-bottom: 12px; color: var(--text2); line-height: 1.8; }
+.procon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.procon-grid ul { list-style: none; padding: 0; }
+.procon-grid li { padding: 8px 0; font-size: .92rem; }
+.procon-grid .pro li::before { content: '✅ '; }
+.procon-grid .con li::before { content: '⚠️ '; }
+
+.dir-bar { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.dir-bar .dir-label { min-width: 70px; font-size: .82rem; font-weight: 600; }
+.dir-bar .dir-track { flex: 1; height: 20px; background: var(--bg2); border-radius: 4px; overflow: hidden; }
+.dir-bar .dir-fill { height: 100%; border-radius: 4px; transition: width .4s ease; }
+.dir-bar .dir-val { min-width: 40px; font-size: .78rem; font-weight: 700; text-align: right; }
+
+.dot-row { display: flex; gap: 3px; align-items: center; }
+.dot-row .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border2); }
+.dot-row .dot.on { background: var(--primary); }
+
+.salary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; }
+.salary-card { background: var(--card2); padding: 14px; border-radius: var(--radius); text-align: center; }
+.salary-card .sal-amount { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+.salary-card .sal-label { font-size: .78rem; color: var(--muted); margin-top: 2px; }
+
+/* ═══════════════ Wizard ═══════════════ */
+.wiz-progress { display: flex; gap: 6px; margin-bottom: 24px; }
+.wiz-progress .wiz-dot { flex: 1; height: 6px; background: var(--border); border-radius: 3px; transition: var(--transition); }
+.wiz-progress .wiz-dot.done { background: var(--primary); }
+.wiz-progress .wiz-dot.current { background: var(--accent); }
+.wiz-step { display: none; }
+.wiz-step.active { display: block; }
+.wiz-q { font-size: 1.25rem; font-weight: 700; margin-bottom: 20px; }
+.wiz-opts { display: grid; gap: 10px; }
+.wiz-opt { padding: 16px 20px; border: 2px solid var(--border); border-radius: var(--radius);
+  background: var(--card); cursor: pointer; text-align: left; font-size: 1rem;
+  transition: var(--transition); display: flex; align-items: center; gap: 12px; }
+.wiz-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+.wiz-opt.selected { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+.wiz-opt .opt-icon { font-size: 1.6rem; }
+.wiz-nav { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; }
+.wiz-result { margin-top: 24px; }
+
+/* ═══════════════ Comparison ═══════════════ */
+.compare-select { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.compare-chip { display: flex; align-items: center; gap: 6px; padding: 6px 14px;
+  background: var(--primary-light); color: var(--primary); border-radius: 20px; font-weight: 600; font-size: .88rem; }
+.compare-chip button { background: none; border: none; cursor: pointer; font-weight: 700; color: var(--primary); font-size: 1rem; padding: 0; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.compare-card { background: var(--card); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); border: 2px solid var(--border); }
+.compare-card h4 { font-size: 1.05rem; margin-bottom: 12px; }
+.compare-card .bar-row { margin: 6px 0; }
+
+.radar-wrap { display: flex; justify-content: center; padding: 16px 0; overflow-x: auto; }
+.radar-wrap svg { max-width: 100%; height: auto; }
+.radar-legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.radar-legend-item { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
+.radar-legend-item .swatch { width: 14px; height: 14px; border-radius: 50%; }
+
+/* ═══════════════ Back to Top ═══════════════ */
+.back-top { position: fixed; bottom: 28px; right: 28px; width: 48px; height: 48px;
+  background: var(--primary); color: white; border: none; border-radius: 50%;
+  cursor: pointer; font-size: 1.4rem; box-shadow: var(--shadow-lg); z-index: 200;
+  opacity: 0; transform: translateY(20px); transition: all .3s ease; pointer-events: none; }
+.back-top.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.back-top:hover { transform: translateY(-2px) scale(1.1); background: var(--primary-hover); }
+
+/* ═══════════════ Category Banner ═══════════════ */
+.cat-banner { display: none; align-items: center; gap: 8px; padding: 12px 18px;
+  background: var(--primary-light); border-radius: var(--radius); margin-bottom: 16px;
+  font-weight: 700; font-size: .95rem; }
+.cat-banner.show { display: flex; }
+.cat-banner .cat-count { background: var(--primary); color: white; padding: 2px 10px;
+  border-radius: 12px; font-size: .82rem; }
+.cat-banner button { margin-left: auto; background: none; border: none;
+  color: var(--muted); cursor: pointer; font-size: 1.2rem; }
+
+/* ═══════════════ Ranking Search ═══════════════ */
+.rank-search-wrap { margin-bottom: 12px; }
+.rank-search-wrap input { width: 100%; padding: 10px 16px; border: 2px solid var(--border);
+  border-radius: var(--radius); font-size: .9rem; background: var(--card); color: var(--text); }
+
+/* ═══════════════ Trend Chart ═══════════════ */
+.trend-chart-wrap { background: var(--card2); border-radius: var(--radius-lg);
+  padding: 20px; margin: 16px 0; overflow-x: auto; }
+.trend-chart-wrap svg { width: 100%; min-width: 600px; height: auto; }
+/* Multi-trend chart */
+.multi-trend-legend { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+.multi-trend-legend .legend-item { display: flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; }
+.multi-trend-legend .legend-swatch { width: 16px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+.multi-trend-chart-wrap { background: var(--card2); border-radius: var(--radius-lg);
+  padding: 20px; margin: 16px 0; overflow-x: auto; }
+.multi-trend-chart-wrap svg { width: 100%; min-width: 640px; height: auto; }
+
+/* ═══════════════ Similar Majors ═══════════════ */
+.similar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px; margin-top: 12px; }
+.similar-card { background: var(--card2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; cursor: pointer; transition: var(--transition); }
+.similar-card:hover { border-color: var(--primary); box-shadow: var(--shadow-md); }
+.similar-card .sim-name { font-weight: 700; font-size: .9rem; }
+.similar-card .sim-cat { font-size: .78rem; color: var(--muted); }
+.similar-card .sim-score { font-size: .85rem; font-weight: 700; margin-top: 4px; }
+
+/* ═══════════════ Favorites Panel ═══════════════ */
+.fav-panel { margin-top: 16px; }
+.fav-list { display: flex; gap: 8px; flex-wrap: wrap; }
+.fav-item { display: flex; align-items: center; gap: 6px; background: var(--warning-light);
+  padding: 6px 14px; border-radius: 20px; font-weight: 600; font-size: .85rem; cursor: pointer; transition: var(--transition); }
+.fav-item:hover { transform: scale(1.03); }
+.fav-item button { background: none; border: none; cursor: pointer; font-weight: 700; color: var(--warning); }
+
+/* ═══════════════ Sources ═══════════════ */
+.source-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.source-card { background: var(--card2); padding: 18px; border-radius: var(--radius); border-left: 4px solid var(--primary); }
+
+/* ═══════════════ Print / Export ═══════════════ */
+@media print {
+  .header, .nav-bar, .theme-toggle, .back-top, .cat-pills, .search-wrap,
+  .preset-grid, .weight-grid, .btn, .rank-search-wrap, .cat-banner,
+  .modal-overlay, #searchResults, #compareSearch, #comparePickList,
+  .export-btn-group { display: none !important; }
+  body { background: white; color: black; font-size: 10pt; }
+  .rank-item { break-inside: avoid; border: 1px solid #ddd; margin-bottom: 4px; padding: 8px; }
+  .main { max-width: 100%; padding: 0; }
+  .card { box-shadow: none; border: none; padding: 8px; margin-bottom: 8px; }
+}
+.source-card b { display: block; margin-bottom: 4px; }
+.source-card p { font-size: .88rem; color: var(--muted); }
+
+/* ═══════════════ Buttons ═══════════════ */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; border: none;
+  border-radius: var(--radius); font-size: .9rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-outline { background: var(--card); border: 2px solid var(--border); color: var(--text); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm { padding: 6px 14px; font-size: .82rem; }
+.btn-ghost { background: none; border: none; color: var(--muted); cursor: pointer; }
+.btn-ghost:hover { color: var(--text); }
+
+/* ═══════════════ Empty / Loading / Skeleton ═══════════════ */
+.loading { text-align: center; padding: 48px; color: var(--muted); font-size: 1.1rem; }
+.loading::before { content: '⏳ '; }
+.empty { text-align: center; padding: 36px; color: var(--muted); }
+.skeleton { background: linear-gradient(90deg, var(--card2) 25%, var(--border) 50%, var(--card2) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite; border-radius: var(--radius); }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.skel-row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 10px;
+  background: var(--card); border-radius: var(--radius); }
+.skel-rank { width: 42px; height: 28px; }
+.skel-name { flex: 1; height: 20px; max-width: 180px; }
+.skel-sub { flex: 1; height: 14px; max-width: 120px; }
+.skel-badge { width: 70px; height: 22px; border-radius: 12px; }
+.skel-score { width: 60px; height: 32px; }
+
+/* Toast */
+.toast-wrap { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toast { background: var(--text); color: var(--bg); padding: 10px 24px; border-radius: 24px;
+  font-weight: 600; font-size: .9rem; box-shadow: var(--shadow-lg);
+  animation: toastIn .35s ease, toastOut .35s ease 1.8s forwards; pointer-events: auto; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-12px); } }
+
+/* ═══════════════ Responsive ═══════════════ */
+@media (max-width: 768px) {
+  .header h1 { font-size: 1.5rem; }
+  .header-stats { gap: 8px; }
+  .header-stat { padding: 6px 14px; font-size: .78rem; }
+  .nav-btn { padding: 12px 16px; font-size: .82rem; }
+  .rank-item { flex-wrap: wrap; gap: 8px; }
+  .rank-final { min-width: 50px; font-size: 1.2rem; }
+  .rank-mini-scores { gap: 4px; }
+  .rank-mini-scores span { font-size: .7rem; padding: 2px 6px; }
+  .modal { border-radius: var(--radius); }
+  .modal-header { padding: 20px 20px 0; }
+  .modal-body { padding: 16px 20px 20px; }
+  .procon-grid { grid-template-columns: 1fr; }
+  .weight-grid { grid-template-columns: repeat(2, 1fr); }
+  .preset-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="header">
+  <button class="theme-toggle" onclick="toggleTheme()" title="切换深色/浅色模式" id="themeBtn">🌙</button>
+  <div class="header-content">
+    <h1>🎓 高校专业综合评分系统</h1>
+    <p>100+专业 × 6个维度 × 8套权重预设 — 基于 MyCOS 2025 · NBS 2025 · 教育部学科评估 · 行业调研</p>
+    <div class="header-stats">
+      <div class="header-stat"><span>📚</span> <span id="statMajors">--</span> 个专业</div>
+      <div class="header-stat"><span>📊</span> 6 维度评分</div>
+      <div class="header-stat"><span>🎯</span> 8 套预设</div>
+      <div class="header-stat"><span>🤖</span> AI风险评级</div>
+      <div class="header-stat"><span>📈</span> 20年趋势</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════ NAVIGATION ═══════════════ -->
+<nav class="nav-bar">
+  <div class="nav-inner" id="navTabs">
+    <button class="nav-btn active" data-tab="explore">🔍 探索排名</button>
+    <button class="nav-btn" data-tab="wizard">🧭 智能推荐</button>
+    <button class="nav-btn" data-tab="compare">⚖️ 专业对比</button>
+    <button class="nav-btn" data-tab="favorites">⭐ 我的收藏</button>
+    <button class="nav-btn" data-tab="sources">📚 数据来源</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+<main class="main">
+
+<!-- ─── TAB 1: 探索排名 ─── -->
+<section class="tab-panel active" id="panel-explore">
+  <!-- 分类筛选 -->
+  <div class="card">
+    <div class="card-header"><h3>📂 专业分类</h3></div>
+    <div class="cat-pills" id="catPills"></div>
+  </div>
+
+  <!-- 搜索 -->
+  <div class="card">
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 搜索专业名称、方向、关键词...（如"计算机""医学""芯片"）" oninput="doSearch()" onfocus="doSearch()">
+      <span class="search-icon">🔍</span>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- 权重调节 -->
+  <div class="card">
+    <div class="card-header"><h3>🎚️ 维度权重调节</h3><button class="btn btn-sm btn-outline" onclick="resetWeights()">🔄 重置</button></div>
+    <div class="preset-grid" id="presetGrid"></div>
+    <div class="weight-grid" id="weightGrid"></div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="refreshRanking()">🔄 刷新排名</button>
+  </div>
+
+  <!-- 排名结果 -->
+  <div class="cat-banner" id="catBanner"><span id="catBannerIcon">📂</span> <span id="catBannerText"></span> <span class="cat-count" id="catBannerCount"></span> <button onclick="filterByCat('全部')">✕</button></div>
+  <div class="rank-search-wrap"><input type="text" id="rankSearch" placeholder="🔍 在排名中搜索专业..." oninput="filterRanking()"></div>
+  <div id="rankingContainer"><div class="loading">加载数据中...</div></div>
+  <div class="export-btn-group" style="margin-top:12px">
+    <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ 打印排名</button>
+    <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 导出CSV</button>
+  </div>
+</section>
+
+<!-- ─── TAB 2: 智能推荐 ─── -->
+<section class="tab-panel" id="panel-wizard">
+  <div class="card" id="wizardCard">
+    <div class="wiz-progress" id="wizProgress"></div>
+    <div id="wizSteps"></div>
+    <div class="wiz-result" id="wizResult"></div>
+  </div>
+</section>
+
+<!-- ─── TAB 3: 专业对比 ─── -->
+<section class="tab-panel" id="panel-compare">
+  <div class="card">
+    <h3>⚖️ 选择要对比的专业（2-4个）</h3>
+    <div class="search-wrap" style="margin-top:12px">
+      <input type="text" class="search-input" id="compareSearch" placeholder="搜索专业名称..." oninput="filterCompare()">
+    </div>
+    <div class="compare-select" id="compareSelected"></div>
+    <div id="comparePickList" style="max-height:250px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"></div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="doCompare()">⚖️ 开始对比</button>
+  </div>
+  <div id="compareResult"></div>
+</section>
+
+<!-- ─── TAB 4: 我的收藏 ─── -->
+<section class="tab-panel" id="panel-favorites">
+  <div class="card">
+    <h3>⭐ 我的收藏</h3>
+    <p style="color:var(--muted);font-size:.9rem">点击排名列表中的 ☆ 即可收藏专业，收藏保存在浏览器本地</p>
+    <div class="fav-panel" id="favPanel">
+      <div class="empty">还没有收藏任何专业。去「探索排名」点 ☆ 收藏吧！</div>
+    </div>
+    <button class="btn btn-outline btn-sm" style="margin-top:12px" id="favCompareBtn" onclick="compareFavorites()" disabled>⚖️ 对比收藏的专业</button>
+    <button class="btn btn-outline btn-sm" style="margin-top:8px" onclick="clearFavorites()">🗑️ 清空收藏</button>
+  </div>
+</section>
+
+<!-- ─── TAB 5: 数据来源 ─── -->
+<section class="tab-panel" id="panel-sources">
+  <div class="card">
+    <h3>📊 数据来源</h3>
+    <div class="source-grid" id="sourcesGrid"></div>
+  </div>
+  <div class="card">
+    <h3>🔑 关键发现 (2025)</h3>
+    <ul id="findingsList" style="padding-left:20px;line-height:2"></ul>
+  </div>
+  <div class="card">
+    <h3>📏 6维度评分标准</h3>
+    <div id="rubricGrid"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══════════════ DETAIL MODAL ═══════════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+/* ═══════════════ Global State ═══════════════ */
+let allMajors=[], allRankResults=[], dims=[], presets={}, currentWeights={}, currentCat='全部';
+let wizardStep=0, wizardAnswers={}, compareIds=[], favorites=JSON.parse(localStorage.getItem('majors_v4_fav')||'[]');
+const TOTAL_WIZ_STEPS=7, SEARCH_DEBOUNCE=300;
+
+/* ═══════════════ Init ═══════════════ */
+async function init(){
+  try{
+    const [maj, dim, pre]=await Promise.all([fetch('/api/majors'),fetch('/api/dims'),fetch('/api/presets')]);
+    allMajors=await maj.json(); dims=await dim.json(); presets=await pre.json();
+  }catch(e){console.error(e);document.querySelectorAll('.loading').forEach(el=>el.textContent='加载失败，请确认服务器已启动');return;}
+  document.getElementById('statMajors').textContent=allMajors.length;
+  currentWeights={...presets.balanced.weights};
+  buildUI();
+  refreshRanking();
+  loadSources();
+  initTheme();
+}
+function buildUI(){
+  buildTabs(); buildCatPills(); buildWeightSliders(); buildPresetGrid(); buildWizard(); buildComparePicker();
+}
+document.addEventListener('DOMContentLoaded',init);
+
+/* ═══════════════ Theme ═══════════════ */
+function initTheme(){
+  const saved=localStorage.getItem('majors_v4_theme');
+  if(saved==='dark'){document.documentElement.setAttribute('data-theme','dark');document.getElementById('themeBtn').textContent='☀️';}
+}
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  document.getElementById('themeBtn').textContent=next==='dark'?'☀️':'🌙';
+  localStorage.setItem('majors_v4_theme',next);
+}
+
+/* ═══════════════ Tabs ═══════════════ */
+function buildTabs(){
+  document.querySelectorAll('#navTabs .nav-btn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('#navTabs .nav-btn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      document.getElementById('panel-'+b.dataset.tab).classList.add('active');
+      if(b.dataset.tab==='favorites') renderFavorites();
+      if(b.dataset.tab==='sources') loadSources();
+    });
+  });
+}
+
+/* ═══════════════ Category Pills ═══════════════ */
+const CAT_ICONS={'工学':'⚙️','理学':'🔬','医学':'🏥','农学':'🌾','经济学':'💰','管理学':'📋','文学':'📖','法学':'⚖️','教育学':'📚','历史学':'🏛️','哲学':'💭','艺术学':'🎨','军事学':'🎖️'};
+function catIcon(name){return CAT_ICONS[name]||'📂';}
+async function buildCatPills(){
+  const resp=await fetch('/api/categories'); const cats=await resp.json();
+  const container=document.getElementById('catPills');
+  const allCount=cats.reduce((s,c)=>s+c.count,0);
+  container.innerHTML=`<button class="cat-pill active" data-cat="全部" onclick="filterByCat('全部')">📋 全部 (${allCount})</button>`;
+  cats.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='cat-pill'; btn.dataset.cat=c.name;
+    btn.textContent=`${catIcon(c.name)} ${c.name} (${c.count})`;
+    btn.onclick=()=>filterByCat(c.name);
+    container.appendChild(btn);
+  });
+}
+function filterByCat(cat){
+  currentCat=cat;
+  document.querySelectorAll('.cat-pill').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.cat-pill[data-cat="${cat}"]`)?.classList.add('active');
+  refreshRanking();
+}
+
+/* ═══════════════ Debounce Utility ═══════════════ */
+function debounce(fn, ms){let t;return function(...a){clearTimeout(t);t=setTimeout(()=>fn.apply(this,a),ms);};}
+
+/* ═══════════════ Search (with AbortController) ═══════════════ */
+let searchController=null;
+const doSearch=debounce(async function(){
+  const q=document.getElementById('searchInput').value.trim();
+  const results=document.getElementById('searchResults');
+  if(!q){results.classList.remove('show');return;}
+  // Cancel previous in-flight request
+  if(searchController){searchController.abort();}
+  searchController=new AbortController();
+  const signal=searchController.signal;
+  try{
+    const resp=await fetch('/api/search?q='+encodeURIComponent(q),{signal});
+    const data=await resp.json();
+    if(!data.length){results.classList.remove('show');return;}
+    results.innerHTML=data.map(m=>`
+      <div class="search-item" onclick="showDetail('${m.id}');document.getElementById('searchResults').classList.remove('show');document.getElementById('searchInput').value=''">
+        <div class="name">${m.name} <span class="badge badge-cat">${m.category}</span></div>
+        <div class="cat">${m.subcategory} · ${(m.intro||'').substring(0,60)}...</div>
+      </div>`).join('');
+    results.classList.add('show');
+  }catch(e){
+    if(e.name==='AbortError')return;
+    // 客户端 fallback
+    const matched=allMajors.filter(m=>{
+      const h=`${m.name} ${m.subcategory} ${m.intro} ${(m.destinations||[]).join(' ')}`.toLowerCase();
+      return h.includes(q);
+    });
+    results.innerHTML=matched.slice(0,20).map(m=>`
+      <div class="search-item" onclick="showDetail('${m.id}');document.getElementById('searchResults').classList.remove('show');document.getElementById('searchInput').value=''">
+        <div class="name">${m.name} <span class="badge badge-cat">${m.category}</span></div>
+        <div class="cat">${m.subcategory} · ${(m.intro||'').substring(0,60)}...</div>
+      </div>`).join('');
+    results.classList.toggle('show',matched.length>0);
+  }
+}, SEARCH_DEBOUNCE);
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))document.getElementById('searchResults').classList.remove('show');});
+
+/* ═══════════════ Weight Sliders & Presets ═══════════════ */
+function buildWeightSliders(){
+  document.getElementById('weightGrid').innerHTML=dims.map(d=>`
+    <div class="weight-item">
+      <label>${d.icon} ${d.header} <span class="w-val" id="wv_${d.key}">${(currentWeights[d.key]||1).toFixed(1)}</span></label>
+      <input type="range" min="0" max="10" step="0.5" value="${currentWeights[d.key]||1}" data-dim="${d.key}"
+             oninput="updateWeight('${d.key}',parseFloat(this.value))">
+    </div>`).join('');
+}
+function buildPresetGrid(){
+  document.getElementById('presetGrid').innerHTML=Object.entries(presets).map(([k,p])=>`
+    <div class="preset-card ${k==='balanced'?'active':''}" data-preset="${k}" onclick="applyPreset('${k}')">
+      <div class="preset-name">${p.name}</div>
+      <div class="preset-desc">${p.desc}</div>
+      <div class="preset-badge">✓</div>
+    </div>`).join('');
+}
+function updateWeight(key,val){
+  currentWeights[key]=val;
+  document.getElementById('wv_'+key).textContent=val.toFixed(1);
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+}
+function applyPreset(key){
+  const p=presets[key]; currentWeights={...p.weights};
+  buildWeightSliders();
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+  document.querySelector(`.preset-card[data-preset="${key}"]`)?.classList.add('active');
+  refreshRanking();
+}
+function resetWeights(){applyPreset('balanced');}
+
+/* ═══════════════ Ranking ═══════════════ */
+function renderRankList(results){
+  return `<div class="rank-list">${results.map((m,i)=>{
+    const cls=i<3?['top1','top2','top3'][i]:'';
+    const nCls=i<3?['gold','silver','bronze'][i]:'';
+    const medal=i<3?['🥇','🥈','🥉'][i]:'';
+    const trendEmoji=m.trend==='up'?'📈':m.trend==='down'?'📉':'➡';
+    const trendBadgeCls='badge-trend-'+(m.trend||'stable');
+    const aiCls=m.ai_risk<=3?'badge-ai-low':m.ai_risk<=6?'badge-ai-mid':'badge-ai-high';
+    const scCls=m.final_score>=80?'score-high':m.final_score>=60?'score-mid':'score-low';
+    const pop=(m.popularity||5);
+    const popColor=pop>=7.5?'#10b981':pop>=5.5?'#6366f1':pop>=4?'#f59e0b':'#ef4444';
+    const popEmoji=pop>=7.5?'🔥':pop>=5.5?'✨':pop>=4?'💡':'❄️';
+    const isFav=favorites.includes(m.id);
+    return `<div class="rank-item ${cls}" onclick="showDetail('${m.id}')">
+      <div class="rank-num ${nCls}">${medal||'#'+m.rank}</div>
+      <div class="rank-info">
+        <div class="rank-name">${m.name}
+          <span class="badge ${trendBadgeCls}">${trendEmoji}</span>
+          <span class="badge ${aiCls}">AI风险:${m.ai_risk}/10</span>
+          <span class="badge badge-cat">${m.category}</span>
+          <span style="display:inline-flex;align-items:center;gap:2px;font-size:.75rem;font-weight:700;color:${popColor};margin-left:2px">${popEmoji}${pop.toFixed(1)}</span>
+        </div>
+        <div class="rank-sub">${m.subcategory} · ${(m.intro||'').substring(0,50)}...</div>
+        <div class="rank-mini-scores">${dims.map(d=>`<span>${d.header}:${m.scores[d.key]}</span>`).join('')}</div>
+      </div>
+      <button class="fav-star ${isFav?'active':''}" onclick="event.stopPropagation();toggleFav('${m.id}')">${isFav?'⭐':'☆'}</button>
+      <div class="rank-final ${scCls}"><span data-target="${m.final_score}">${m.final_score.toFixed(1)}</span></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ═══════════════ Favorites ═══════════════ */
+function showToast(msg){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(),2200);
+}
+function toggleFav(id){
+  const m=allMajors.find(x=>x.id===id);
+  const name=m?m.name:id;
+  if(favorites.includes(id)){
+    favorites=favorites.filter(x=>x!==id);
+    showToast(`已取消收藏：${name}`);
+  } else {
+    favorites.push(id);
+    showToast(`⭐ 已收藏：${name}`);
+  }
+  localStorage.setItem('majors_v4_fav',JSON.stringify(favorites));
+  refreshRanking();
+}
+function renderFavorites(){
+  const panel=document.getElementById('favPanel');
+  const btn=document.getElementById('favCompareBtn');
+  if(!favorites.length){panel.innerHTML='<div class="empty">还没有收藏任何专业。去「探索排名」点 ☆ 收藏吧！</div>';btn.disabled=true;return;}
+  btn.disabled=favorites.length<2;
+  const favMajors=allMajors.filter(m=>favorites.includes(m.id));
+  panel.innerHTML=`<div class="fav-list">${favMajors.map(m=>`
+    <div class="fav-item" onclick="showDetail('${m.id}')">${m.name} <button onclick="event.stopPropagation();toggleFav('${m.id}');renderFavorites()">✕</button></div>
+  `).join('')}</div>`;
+  // 显示收藏专业的简单评分
+  if(favMajors.length>0){
+    panel.innerHTML+=`<div style="margin-top:12px">${renderRankList(favMajors.map((m,i)=>({...m,rank:i+1,final_score:m.scores?Object.values(m.scores).reduce((a,b)=>a+b,0)/6*10:50})))}</div>`;
+  }
+}
+function compareFavorites(){
+  if(favorites.length<2)return;
+  compareIds=[...favorites].slice(0,4);
+  updateCompareUI();
+  document.querySelectorAll('#navTabs .nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#navTabs [data-tab="compare"]').classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-compare').classList.add('active');
+  doCompare();
+}
+function clearFavorites(){favorites=[];localStorage.setItem('majors_v4_fav','[]');renderFavorites();refreshRanking();}
+
+/* ═══════════════ Detail Modal ═══════════════ */
+let currentModalMajor=null;
+let currentModalDegree='bachelor';
+
+function getSalaryData(m,degree){
+  const sal=m.real_salary||{};
+  if(sal.bachelor)return sal[degree]||sal.bachelor;
+  return sal; // backward compat
+}
+function getDirectionsData(m,degree){
+  const dirs=m.directions||[];
+  if(dirs.bachelor)return dirs[degree]||dirs.bachelor;
+  return dirs; // backward compat
+}
+
+function renderCareerContent(m,degree){
+  const sal=getSalaryData(m,degree);
+  const dirs=getDirectionsData(m,degree);
+  currentModalDegree=degree;
+  // Bachelor vs master salary comparison
+  const bSal=m.real_salary?.bachelor;
+  const mSal=m.real_salary?.master;
+  const hasBothSal=bSal?.start && mSal?.start && (bSal.start !== mSal.start);
+  return `
+    <div class="degree-toggle">
+      <button class="deg-btn ${degree==='bachelor'?'active':''}" onclick="switchModalDegree('bachelor')">🎓 本科</button>
+      <button class="deg-btn ${degree==='master'?'active':''}" onclick="switchModalDegree('master')">🎓 硕士</button>
+    </div>
+    ${hasBothSal?`<div style="background:linear-gradient(135deg,var(--success-light),var(--accent-light));padding:12px 16px;border-radius:var(--radius);margin-bottom:14px;font-size:.88rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span>📊 学历溢价</span>
+      <span>本科起薪: <b style="color:var(--primary)">${bSal.start}</b></span>
+      <span style="color:var(--success);font-size:1.1rem">→</span>
+      <span>硕士起薪: <b style="color:var(--success)">${mSal.start}</b></span>
+    </div>`:''}
+    <h4>💰 薪资水平 <span style="font-weight:400;font-size:.82rem;color:var(--muted)">— ${degree==='bachelor'?'本科':'硕士'}学历</span></h4>
+    ${sal.start?`<div class="salary-grid">
+      <div class="salary-card"><div class="sal-amount">${sal.start}</div><div class="sal-label">应届起薪(月)</div></div>
+      <div class="salary-card"><div class="sal-amount">${sal.mid||'--'}</div><div class="sal-label">5-10年(月)</div></div>
+      <div class="salary-card"><div class="sal-amount">${sal.top||'--'}</div><div class="sal-label">顶尖水平(月)</div></div>
+      <div class="salary-card"><div class="sal-amount">${sal.note||'--'}</div><div class="sal-label">参考说明</div></div>
+    </div>`:'<p style="color:var(--muted)">暂无详细薪资数据</p>'}
+    <h4>🏢 典型去向</h4><p>${(m.destinations||[]).map((d,i)=>`${i+1}. ${d}`).join(' &nbsp;|&nbsp; ')}</p>
+    <h4>📊 就业方向分布 <span style="font-weight:400;font-size:.8rem;color:var(--muted)">(${degree==='bachelor'?'本科':'硕士'}典型就业方向及占比)</span></h4>
+    ${dirs.map(d=>`
+      <div class="dir-bar">
+        <span class="dir-label">${d.name}</span>
+        <div class="dir-track"><div class="dir-fill" style="width:${d.pct}%;background:${d.sal>=9?'#10b981':d.sal>=7?'#6366f1':'#f59e0b'}"></div></div>
+        <span class="dir-val">${d.pct}%</span>
+      </div>`).join('')}
+    <h4>🏙️ 推荐就业城市</h4>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+      ${(m.recommend_cities||[]).map(c=>`<span style="background:var(--primary-light);color:var(--primary);padding:4px 12px;border-radius:14px;font-size:.82rem;font-weight:600">📍 ${c}</span>`).join('')}
+    </div>
+  `;
+}
+
+function switchModalDegree(degree){
+  const m=currentModalMajor; if(!m)return;
+  const sec=document.querySelector('.modal-section[data-mtab="career"]');
+  if(sec)sec.innerHTML=renderCareerContent(m,degree);
+}
+
+/* ═══════════════ School Recommendations Renderer ═══════════════ */
+function renderSchoolRecs(m){
+  const schools=m.recommend_schools;
+  if(!schools||(!schools.bachelor&&!schools.master)){
+    return '<p style="color:var(--muted)">暂无推荐院校数据</p>';
+  }
+  let html='';
+  if(schools.bachelor&&schools.bachelor.length>0){
+    html+=`<div style="margin-bottom:14px"><h5 style="margin-bottom:6px;color:var(--accent)">🎓 本科推荐院校</h5>`;
+    html+=schools.bachelor.map(s=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;margin:2px 0;background:var(--card2);border-radius:6px;font-size:.85rem"><b>${s.name}</b><span style="color:var(--muted);font-size:.78rem;text-align:right;margin-left:12px">${s.note}</span></div>`).join('');
+    html+='</div>';
+  }
+  if(schools.master&&schools.master.length>0){
+    html+=`<div><h5 style="margin-bottom:6px;color:var(--accent)">📚 研究生推荐院校</h5>`;
+    html+=schools.master.map(s=>`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:6px 10px;margin:2px 0;background:var(--card2);border-radius:6px;font-size:.85rem"><b>${s.name}</b><span style="color:var(--muted);font-size:.78rem;text-align:right;margin-left:12px">${s.note}</span></div>`).join('');
+    html+='</div>';
+  }
+  return html;
+}
+
+function showDetail(id){
+  const m=allMajors.find(x=>x.id===id); if(!m)return;
+  currentModalMajor=m;
+  const trendEmoji=m.trend==='up'?'📈 上升期':m.trend==='down'?'📉 下行期':'➡ 平稳期';
+  const aiCls=m.ai_risk<=3?'badge-ai-low':m.ai_risk<=6?'badge-ai-mid':'badge-ai-high';
+  document.getElementById('modalContent').innerHTML=`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <h2>${m.name}</h2>
+      <div class="meta-row">
+        <span class="badge badge-cat">${m.category}·${m.subcategory}</span>
+        <span class="badge badge-trend-${m.trend||'stable'}">${trendEmoji}</span>
+        <span class="badge ${aiCls}">🤖 AI替代风险: ${m.ai_risk}/10</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchModalTab('overview',this)">📖 概览</button>
+        <button class="modal-tab" onclick="switchModalTab('career',this)">💼 就业</button>
+        <button class="modal-tab" onclick="switchModalTab('edu',this)">🎓 教育</button>
+        <button class="modal-tab" onclick="switchModalTab('trend',this)">📈 趋势</button>
+        <button class="modal-tab" onclick="switchModalTab('ai',this)">🤖 AI</button>
+        <button class="modal-tab" onclick="switchModalTab('advice',this)">📝 建议</button>
+        <button class="modal-tab" onclick="switchModalTab('history',this)">📅 20年</button>
+      </div>
+      <div class="modal-section active" data-mtab="overview">
+        <h4>📖 专业介绍</h4><p>${m.intro||'暂无介绍'}</p>
+        <h4>🎯 六维雷达图</h4>
+        <div class="radar-wrap">${buildSingleRadar(m)}</div>
+        <div class="procon-grid">
+          <div class="pro"><h4>✅ 优势</h4><ul>${(m.pros||[]).map(p=>`<li>${p}</li>`).join('')}</ul></div>
+          <div class="con"><h4>⚠️ 劣势</h4><ul>${(m.cons||[]).map(c=>`<li>${c}</li>`).join('')}</ul></div>
+        </div>
+        <h4>🕐 典型的一天</h4><p>${m.daily||'暂无数据'}</p>
+      </div>
+      <div class="modal-section" data-mtab="career">${renderCareerContent(m,'bachelor')}</div>
+      <div class="modal-section" data-mtab="edu">
+        <h4>📚 学习难度</h4>
+        <div class="dot-row">${Array.from({length:10},(_,i)=>`<span class="dot ${i<(m.study_difficulty||5)?'on':''}"></span>`).join('')} <span style="margin-left:8px;font-weight:700">${m.study_difficulty||5}/10</span></div>
+        <p style="font-size:.85rem;color:var(--muted)">分数越高课程越难，挂科风险越大</p>
+        <h4>🏛️ 考公适配度</h4>
+        <div class="dot-row">${Array.from({length:10},(_,i)=>`<span class="dot ${i<(m.civil_service||5)?'on':''}"></span>`).join('')} <span style="margin-left:8px;font-weight:700">${m.civil_service||5}/10</span></div>
+        <p style="font-size:.85rem;color:var(--muted)">公务员/事业单位/国企岗位适配程度</p>
+        <h4>👥 性别友好度</h4>
+        <div class="dot-row">${Array.from({length:10},(_,i)=>`<span class="dot ${i<(m.gender_friendly||7)?'on':''}"></span>`).join('')} <span style="margin-left:8px;font-weight:700">${m.gender_friendly||7}/10</span></div>
+        <p style="font-size:.85rem;color:var(--muted)">行业对女性从业者的友好度与包容度</p>
+        <h4>🏫 院校敏感度</h4>
+        <div class="dot-row">${Array.from({length:10},(_,i)=>`<span class="dot ${i<(m.school_sensitivity||5)?'on':''}"></span>`).join('')} <span style="margin-left:8px;font-weight:700">${m.school_sensitivity||5}/10</span></div>
+        <p style="font-size:.85rem;color:var(--muted)">分数越高，学校档次对就业影响越大</p>
+        <h4>🏫 推荐院校</h4>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:8px">基于教育部第五轮学科评估及行业声誉推荐</p>
+        ${renderSchoolRecs(m)}
+      </div>
+      <div class="modal-section" data-mtab="trend">
+        <h4>📈 10年趋势判断</h4>
+        <div style="background:var(--card2);padding:16px;border-radius:var(--radius);margin-bottom:16px;line-height:1.9;font-size:.93rem">
+          ${(m.trend_analysis||m.trend_note||'暂无趋势分析').replace(/\n/g,'<br>')}
+        </div>
+        <h4>🔗 相关专业推荐</h4>
+        <div class="similar-grid">${getSimilar(m.id).map(s=>`
+          <div class="similar-card" onclick="closeModal();showDetail('${s.id}')">
+            <div class="sim-name">${s.name}</div>
+            <div class="sim-cat">${s.category} · ${s.subcategory}</div>
+            <div class="sim-score" style="color:${s.sim>=8?'#10b981':s.sim>=5?'#6366f1':'#f59e0b'}">相似度: ${(s.sim*10).toFixed(0)}%</div>
+          </div>`).join('')}</div>
+      </div>
+      <div class="modal-section" data-mtab="ai">
+        <h4>🤖 AI时代前景分析 — ${m.name}</h4>
+        <div style="background:var(--card2);padding:16px;border-radius:var(--radius);margin-bottom:12px;line-height:1.9;font-size:.9rem">
+          ${(m.ai_analysis||'暂无详细AI分析').replace(/\n/g,'<br>')}
+        </div>
+      </div>
+      <div class="modal-section" data-mtab="advice">
+        <h4>📝 给${m.name}学生的建议</h4>
+        <div style="background:var(--card2);padding:16px;border-radius:var(--radius);margin-bottom:12px;line-height:1.9;font-size:.9rem">
+          ${(m.student_advice||'暂无建议数据').replace(/\n/g,'<br>')}
+        </div>
+        <h4>🏙️ 推荐就业城市</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          ${(m.recommend_cities||[]).map((c,i)=>`<span style="background:var(--primary-light);color:var(--primary);padding:6px 14px;border-radius:16px;font-size:.85rem;font-weight:600">📍 ${c}</span>`).join('')}
+        </div>
+        <h4>🎯 适合人群</h4>
+        <div style="background:var(--card2);padding:16px;border-radius:var(--radius);margin-bottom:12px;line-height:1.9;font-size:.9rem">
+          ${(m.match_detail||(m.match_types||['暂无详细数据']).join(' · ')).replace(/\n/g,'<br>')}
+        </div>
+      </div>
+      <div class="modal-section" data-mtab="history">
+        <h4>📅 中国20年专业热度变迁 (2005-2025)</h4>
+        <p style="color:var(--muted);font-size:.85rem;margin-bottom:12px">基于产业政策、行业薪资、报考热度、就业率等维度的综合评分变化趋势。虚线标注了中国关键产业政策节点。</p>
+        ${m.history_note?`<div style="background:var(--card2);padding:14px;border-radius:var(--radius);margin-bottom:12px;font-size:.88rem;line-height:1.8">${m.history_note.replace(/\n/g,'<br>')}</div>`:''}
+        <div class="trend-chart-wrap">${buildTrendChart(m)}</div>
+      </div>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.body.style.overflow='hidden';
+  document.addEventListener('keydown',modalTrap);
+  // Focus first tabbable element in modal
+  setTimeout(()=>{
+    const first=document.querySelector('#modalContent button:not([disabled])');
+    if(first)first.focus();
+  },100);
+}
+function switchModalTab(tab,btn){
+  document.querySelectorAll('.modal-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.modal-section').forEach(s=>s.classList.remove('active'));
+  document.querySelector(`.modal-section[data-mtab="${tab}"]`)?.classList.add('active');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('show');
+  document.body.style.overflow='';
+  currentModalMajor=null;
+  document.removeEventListener('keydown',modalTrap);
+}
+/* Focus trap for modal */
+function modalTrap(e){
+  if(e.key==='Escape'){closeModal();return;}
+  if(e.key!=='Tab')return;
+  const modal=document.getElementById('modalContent');
+  const foc=modal.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  const first=foc[0],last=foc[foc.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+}
+/* Only use one Escape handler — modalTrap handles both Escape and Tab */
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ═══════════════ Wizard ═══════════════ */
+const WIZ_QUESTIONS=[
+  {q:'Q1: 你对哪些专业领域感兴趣？（可多选）',icon:'🎯',opts:[
+    {id:'cs_it',text:'💻 计算机/软件/AI — 写代码、做产品、搞算法'},
+    {id:'ee_chip',text:'🔌 电子信息/芯片 — 电路设计、通信、半导体'},
+    {id:'mech_auto',text:'⚙️ 机械/自动化/车辆 — 造东西、机器人、智能汽车'},
+    {id:'civil_arch',text:'🏗️ 土木/建筑/水利 — 盖楼造桥、城市规划'},
+    {id:'chem_material',text:'🧪 化工/材料/新能源 — 电池、材料、新能源'},
+    {id:'med_bio',text:'🏥 医学/药学/生物 — 治病救人、药物研发'},
+    {id:'econ_mgmt',text:'💰 经济/金融/管理 — 投资、咨询、商业运营'},
+    {id:'law_gov',text:'⚖️ 法学/政治/社会学 — 法律、公共事务'},
+    {id:'humanities',text:'📖 文学/新闻/教育 — 写作、教学、媒体传播'},
+    {id:'science',text:'🔬 数学/物理/化学基础学科 — 理论研究、学术道路'},
+    {id:'art_design',text:'🎨 艺术/设计 — 创意、审美、文化创意产业'},
+    {id:'agriculture',text:'🌾 农学/林学/食品 — 农业科技、食品安全'},
+    {id:'all',text:'🌐 都没有特别偏好，都可以看看'},
+  ]},
+  {q:'Q2: 你更看重什么？',icon:'🌟',opts:[
+    {id:'money',text:'💰 赚钱多最重要，辛苦一点没关系'},
+    {id:'balance',text:'⚖️ 薪资和生活的平衡'},
+    {id:'stable',text:'🛡️ 稳定第一，薪资低一些可以接受'},
+    {id:'interest',text:'🔬 能做自己感兴趣的研究最重要'}
+  ]},
+  {q:'Q3: 你对工作环境的偏好？',icon:'🏢',opts:[
+    {id:'office',text:'🏢 现代化办公室/实验室'},
+    {id:'mixed',text:'🔄 可以接受工厂/办公室混合'},
+    {id:'tough',text:'🏗️ 不介意艰苦环境（野外/矿场等）'}
+  ]},
+  {q:'Q4: 你对加班的态度？',icon:'⏰',opts:[
+    {id:'no996',text:'🚫 绝不接受996，955是底线'},
+    {id:'some',text:'🤔 偶尔加班可以接受'},
+    {id:'yes996',text:'💪 趁年轻拼一把，加班无所谓'}
+  ]},
+  {q:'Q5: 你的学历规划？',icon:'📚',opts:[
+    {id:'bachelor',text:'🎯 本科毕业就工作挣钱'},
+    {id:'master',text:'📖 愿意读到硕士'},
+    {id:'phd',text:'🔬 有志于读博做学术'}
+  ]},
+  {q:'Q6: 你对工作地点的偏好？',icon:'📍',opts:[
+    {id:'bigcity',text:'🏙️ 只想去一线/新一线城市'},
+    {id:'any',text:'🗺️ 哪里有好工作就去哪里'},
+    {id:'remote',text:'🏡 可以接受偏远地区'}
+  ]},
+  {q:'Q7: 你的家庭经济状况？',icon:'💎',opts:[
+    {id:'comfortable',text:'💎 经济宽裕，不需要急于赚钱'},
+    {id:'normal',text:'👍 普通家庭，希望靠自己打拼'},
+    {id:'tight',text:'🎯 经济压力较大，需要尽快独立'}
+  ]}
+];
+function buildWizard(){
+  document.getElementById('wizProgress').innerHTML=Array.from({length:TOTAL_WIZ_STEPS},(_,i)=>`<div class="wiz-dot ${i===0?'current':''}"></div>`).join('');
+  document.getElementById('wizSteps').innerHTML=WIZ_QUESTIONS.map((q,qi)=>`
+    <div class="wiz-step ${qi===0?'active':''}" data-step="${qi}">
+      <div class="wiz-q">${q.icon} ${q.q} <span style="font-size:.8rem;color:var(--muted);font-weight:400">(${qi+1}/${TOTAL_WIZ_STEPS})</span></div>
+      <div class="wiz-opts">${q.opts.map(o=>`
+        <button class="wiz-opt" onclick="wizSelect(${qi},'${o.id}')">
+          <span class="opt-icon">${o.text.substring(0,2)}</span> ${o.text.substring(2)}
+        </button>`).join('')}</div>
+      <div class="wiz-nav">
+        <button class="btn btn-outline btn-sm" onclick="wizPrev()" ${qi===0?'style="visibility:hidden"':''}>⬅ 上一步</button>
+        ${qi===0?'<span id="wizQ1Counter" style="font-size:.82rem;color:var(--accent);font-weight:600">请选择你感兴趣的领域（可多选）</span>':'<span style="font-size:.82rem;color:var(--muted)">也可按 ← → 键导航</span>'}
+        ${qi<TOTAL_WIZ_STEPS-1
+          ? `<button class="btn btn-primary btn-sm" onclick="wizNext()">下一步 ➡</button>`
+          : `<button class="btn btn-primary btn-sm" onclick="wizFinish()">🎯 查看结果</button>`}
+      </div>
+    </div>`).join('');
+  // 键盘导航
+  document.addEventListener('keydown',wizKeyNav);
+}
+function wizSelect(step,answer){
+  // Q1 (step 0) supports multi-select
+  if(step===0){
+    if(!Array.isArray(wizardAnswers[0]))wizardAnswers[0]=[];
+    const idx=wizardAnswers[0].indexOf(answer);
+    if(idx>=0)wizardAnswers[0].splice(idx,1);
+    else{
+      if(answer==='all'){wizardAnswers[0]=['all'];}
+      else{
+        wizardAnswers[0]=wizardAnswers[0].filter(x=>x!=='all');
+        wizardAnswers[0].push(answer);
+      }
+    }
+    // Update visual state
+    const stepEl=document.querySelector(`.wiz-step[data-step="0"]`);
+    WIZ_QUESTIONS[0].opts.forEach((o,i)=>{
+      const btn=stepEl.querySelectorAll('.wiz-opt')[i];
+      if(btn){
+        if(wizardAnswers[0].includes(o.id))btn.classList.add('selected');
+        else btn.classList.remove('selected');
+      }
+    });
+    // Update counter
+    const counter=document.getElementById('wizQ1Counter');
+    if(counter){
+      const n=wizardAnswers[0].length;
+      counter.textContent=n>0?`已选 ${n} 个领域`:'请选择你感兴趣的领域（可多选）';
+    }
+    return;
+  }
+  // Single-select for other steps
+  wizardAnswers[step]=answer;
+  const stepEl=document.querySelector(`.wiz-step[data-step="${step}"]`);
+  stepEl.querySelectorAll('.wiz-opt').forEach(b=>b.classList.remove('selected'));
+  const texts=WIZ_QUESTIONS[step].opts.map(o=>o.id);
+  const idx=texts.indexOf(answer);
+  if(idx>=0)stepEl.querySelectorAll('.wiz-opt')[idx].classList.add('selected');
+  // Auto advance after short delay
+  if(step<TOTAL_WIZ_STEPS-1){setTimeout(()=>wizNext(),400);}
+  else{setTimeout(()=>wizFinish(),400);}
+}
+function wizNext(){
+  if(wizardStep===0){
+    if(!wizardAnswers[0]||wizardAnswers[0].length===0)return;
+  }else{
+    if(wizardAnswers[wizardStep]===undefined)return;
+  }
+  document.querySelector(`.wiz-step[data-step="${wizardStep}"]`)?.classList.remove('active');
+  wizardStep++;
+  document.querySelector(`.wiz-step[data-step="${wizardStep}"]`)?.classList.add('active');
+  updateWizProgress();
+}
+function wizPrev(){
+  if(wizardStep<=0)return;
+  document.querySelector(`.wiz-step[data-step="${wizardStep}"]`)?.classList.remove('active');
+  wizardStep--;
+  document.querySelector(`.wiz-step[data-step="${wizardStep}"]`)?.classList.add('active');
+  updateWizProgress();
+}
+function updateWizProgress(){
+  const dots=document.querySelectorAll('#wizProgress .wiz-dot');
+  dots.forEach((d,i)=>{d.classList.remove('done','current');
+    if(i<wizardStep)d.classList.add('done');
+    else if(i===wizardStep)d.classList.add('current');
+  });
+}
+function wizKeyNav(e){
+  const panel=document.getElementById('panel-wizard');
+  if(!panel||!panel.classList.contains('active'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    if(e.key==='ArrowLeft') wizPrev();
+    else wizNext();
+  }
+}
+/* Field interest → category mapping */
+const FIELD_CATEGORY_MAP = {
+  cs_it: ['工学'], ee_chip: ['工学'], mech_auto: ['工学'], civil_arch: ['工学'],
+  chem_material: ['工学','理学'], med_bio: ['医学','理学'], econ_mgmt: ['经济学','管理学'],
+  law_gov: ['法学'], humanities: ['文学','教育学'], science: ['理学'],
+  art_design: ['艺术学'], agriculture: ['农学']
+};
+const FIELD_SUB_MAP = {
+  cs_it: ['计算机类','软件工程','人工智能','数据科学'],
+  ee_chip: ['电子信息类','集成电路','通信工程','电气类'],
+  mech_auto: ['机械类','自动化类','车辆工程','机器人'],
+  civil_arch: ['土木类','建筑类','水利类','测绘类'],
+  chem_material: ['化工与制药类','材料类','新能源','环境'],
+  med_bio: ['临床医学类','药学类','生物科学类','护理学'],
+  econ_mgmt: ['金融学类','经济学类','工商管理类','会计学'],
+  law_gov: ['法学类','政治学类','社会学类'],
+  humanities: ['新闻传播学类','外国语言文学类','教育学类'],
+  science: ['数学类','物理学类','化学类'],
+  art_design: ['设计学类','美术学类','戏剧与影视学类'],
+  agriculture: ['植物生产类','动物生产类','林学类','食品科学']
+};
+
+function wizFinish(){
+  if(Object.keys(wizardAnswers).length<TOTAL_WIZ_STEPS)return;
+  updateWizProgress();
+  const a=wizardAnswers;
+  // Q1 (index 0) = field interests (stored as array of IDs or single string)
+  const fieldPrefs = Array.isArray(a[0]) ? a[0] : (typeof a[0]==='string' ? a[0].split(',') : []);
+  // Q2-Q7 (indices 1-6) map to old Q1-Q6
+  const w={edu:1,emp:1,sal:1,env:1,comf:1,stab:1};
+  // Q2: Priority (was Q1)
+  if(a[1]==='money'){w.sal=5;w.comf=0.5;}
+  else if(a[1]==='balance'){w.sal=2;w.comf=2;w.env=2;w.stab=2;}
+  else if(a[1]==='stable'){w.stab=5;w.emp=2;}
+  else if(a[1]==='interest'){w.edu=5;w.env=2;}
+  // Q3: Environment (was Q2)
+  if(a[2]==='office')w.env=Math.max(w.env,1)+3;
+  else if(a[2]==='tough')w.env=0;
+  // Q4: Overtime (was Q3)
+  if(a[3]==='no996')w.comf=Math.max(w.comf,1)+4;
+  else if(a[3]==='yes996')w.comf=0;
+  // Q5: Education (was Q4)
+  if(a[4]==='bachelor'){w.edu=0;w.emp=Math.max(w.emp,1)+3;}
+  else if(a[4]==='phd'){w.edu=Math.max(w.edu,1)+5;}
+  // Q6: Location (was Q5)
+  if(a[5]==='bigcity')w.env=Math.max(w.env,1)+1;
+  if(a[5]==='remote')w.env=0;
+  // Q7: Family (was Q6)
+  if(a[6]==='comfortable')w.edu=Math.max(w.edu,1)+2;
+  else if(a[6]==='tight'){w.sal=Math.max(w.sal,1)+3;w.emp=Math.max(w.emp,1)+2;w.stab=Math.max(w.stab,1)+1;}
+  // Normalize
+  Object.keys(w).forEach(k=>{if(w[k]<0)w[k]=0;if(w[k]>10)w[k]=10;});
+  currentWeights=w; buildWeightSliders();
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+
+  // Build field filter info for display
+  let fieldNames=[];
+  if(fieldPrefs.length>0&&!fieldPrefs.includes('all')){
+    fieldNames=fieldPrefs.map(fid=>{
+      const q=WIZ_QUESTIONS[0];
+      const opt=q.opts.find(o=>o.id===fid);
+      return opt?opt.text.substring(0,opt.text.indexOf('—')>0?opt.text.indexOf('—'):opt.text.length).trim():fid;
+    });
+  }
+
+  // Compute ranking with field preference boosting
+  const ws=dims.map(d=>w[d.key]||1).join(',');
+  fetch(`/api/score?weights=${ws}`).then(r=>r.json()).then(results=>{
+    // Apply field preference boosting
+    if(fieldPrefs.length>0&&!fieldPrefs.includes('all')){
+      results.forEach(m=>{
+        let boost=0;
+        const cat=m.category||'';
+        const sub=m.subcategory||'';
+        fieldPrefs.forEach(fid=>{
+          const cats=FIELD_CATEGORY_MAP[fid]||[];
+          const subs=FIELD_SUB_MAP[fid]||[];
+          if(cats.includes(cat))boost+=8;
+          if(subs.some(s=>sub.includes(s)||s.includes(sub)))boost+=12;
+        });
+        m.final_score=Math.min(100,m.final_score+boost);
+        // Re-sort
+      });
+      results.sort((a,b)=>b.final_score-a.final_score);
+      results.forEach((r,i)=>r.rank=i+1);
+    }
+    const fieldNote=fieldNames.length>0?`<p style="color:var(--accent);font-weight:600;margin-bottom:8px">🎯 你选择的领域：${fieldNames.join('、')} — 相关专业已加权提升</p>`:'<p style="color:var(--muted);margin-bottom:8px">🌐 你未限定领域，展示全专业排名</p>';
+    document.getElementById('wizResult').innerHTML=`
+      <h3>🎯 基于你的回答，推荐以下专业</h3>
+      ${fieldNote}
+      <p style="color:var(--muted);margin-bottom:12px">你的偏好已自动生成权重，可在「探索排名」标签页进一步调整</p>
+      ${renderRankList(results.slice(0,50))}
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="btn btn-outline btn-sm" onclick="resetWizard()">🔄 重新测试</button>
+        <button class="btn btn-primary btn-sm" onclick="switchToExplore()">🔍 查看更多排名</button>
+      </div>`;
+    document.getElementById('wizResult').scrollIntoView({behavior:'smooth'});
+  });
+}
+function resetWizard(){
+  wizardStep=0; wizardAnswers={};
+  document.querySelectorAll('.wiz-step').forEach((s,i)=>{s.classList.toggle('active',i===0);});
+  document.querySelectorAll('.wiz-opt').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('wizResult').innerHTML='';
+  updateWizProgress();
+}
+
+/* ═══════════════ Comparison ═══════════════ */
+function buildComparePicker(){
+  document.getElementById('comparePickList').innerHTML=allMajors.map(m=>`
+    <button class="btn btn-sm ${compareIds.includes(m.id)?'btn-primary':'btn-outline'}" style="font-size:.78rem" onclick="toggleCompare('${m.id}')">${m.name}</button>
+  `).join('');
+}
+function filterCompare(){
+  const q=document.getElementById('compareSearch').value.toLowerCase();
+  document.getElementById('comparePickList').innerHTML=allMajors.filter(m=>m.id.includes(q)||m.name.includes(q)||m.subcategory.includes(q)).map(m=>`
+    <button class="btn btn-sm ${compareIds.includes(m.id)?'btn-primary':'btn-outline'}" style="font-size:.78rem" onclick="toggleCompare('${m.id}')">${m.name}</button>
+  `).join('');
+}
+function toggleCompare(id){
+  if(compareIds.includes(id))compareIds=compareIds.filter(x=>x!==id);
+  else if(compareIds.length<4)compareIds.push(id);
+  updateCompareUI();
+}
+function updateCompareUI(){
+  document.getElementById('compareSelected').innerHTML=compareIds.map(id=>{
+    const m=allMajors.find(x=>x.id===id);
+    return m?`<span class="compare-chip">${m.name} <button onclick="event.stopPropagation();toggleCompare('${id}');updateCompareUI()">✕</button></span>`:'';
+  }).join('');
+  buildComparePicker();
+}
+async function doCompare(){
+  if(compareIds.length<2){alert('请至少选择2个专业');return;}
+  const ws=dims.map(d=>currentWeights[d.key]||1).join(',');
+  const resp=await fetch(`/api/score?weights=${ws}&majors=${compareIds.join(',')}`);
+  const results=await resp.json();
+  const radarSvg=buildRadar(results);
+  const multiTrendChart=buildMultiTrendChart(results);
+  const colors=['#6366f1','#ef4444','#10b981','#f59e0b'];
+  document.getElementById('compareResult').innerHTML=`
+    <div class="card" style="margin-top:20px">
+      <h3>📊 六维雷达图对比</h3>
+      <div class="radar-wrap">${radarSvg}</div>
+      <div class="radar-legend">${results.map((m,i)=>`<div class="radar-legend-item"><span class="swatch" style="background:${colors[i]}"></span>${m.name}</div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <h3>📅 20年趋势对比</h3>
+      ${multiTrendChart}
+    </div>
+    <div class="card">
+      <h3>📋 详细对比</h3>
+      <div class="compare-grid">${results.map((m,i)=>`
+        <div class="compare-card">
+          <h4>${m.name} <span style="float:right;font-size:1.3rem;color:${m.final_score>=80?'#10b981':m.final_score>=60?'#f59e0b':'#ef4444'}">${m.final_score.toFixed(1)}</span></h4>
+          ${dims.map(d=>`
+            <div class="dir-bar"><span class="dir-label">${d.header}</span>
+              <div class="dir-track"><div class="dir-fill" style="width:${(m.scores[d.key]||5)*10}%;background:${(m.scores[d.key]||5)>=8?'#10b981':(m.scores[d.key]||5)>=6?'#6366f1':'#f59e0b'}"></div></div>
+              <span class="dir-val">${m.scores[d.key]}</span>
+            </div>`).join('')}
+          <p style="font-size:.82rem;margin-top:8px"><b>热度:</b> ${(m.popularity||5).toFixed(1)} &nbsp;|&nbsp; <b>AI风险:</b> ${m.ai_risk||5}/10</p>
+          ${m.real_salary?.bachelor?.start?`<p style="font-size:.82rem"><b>💰 本科:</b> ${m.real_salary.bachelor.start} &nbsp;→&nbsp; <b>硕士:</b> ${m.real_salary.master?.start||'--'}</p>`:''}
+          <button class="btn btn-sm btn-outline" style="margin-top:6px" onclick="showDetail('${m.id}')">📖 查看详情</button>
+        </div>`).join('')}</div>
+    </div>`;
+  document.getElementById('compareResult').scrollIntoView({behavior:'smooth'});
+}
+
+/* ═══════════════ SVG Radar Chart ═══════════════ */
+let _cachedTheme=null;
+let _cachedThemeDark=null;
+function getThemeColors(){
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  if(isDark===_cachedThemeDark&&_cachedTheme)return _cachedTheme;
+  _cachedThemeDark=isDark;
+  _cachedTheme={
+    grid: isDark ? '#475569' : '#cbd5e1',
+    text: isDark ? '#f1f5f9' : '#334155',
+    bg: isDark ? '#1e293b' : '#ffffff',
+  };
+  return _cachedTheme;
+}
+/* Invalidate theme cache on toggle */
+const _origToggleTheme=toggleTheme;
+toggleTheme=function(){
+  _cachedTheme=null;
+  _origToggleTheme();
+};
+function buildRadar(majors){
+  const labels=dims.map(d=>d.header); const n=labels.length;
+  const cx=200,cy=200,r=160; const tc=getThemeColors();
+  const colors=['#6366f1','#ef4444','#10b981','#f59e0b'];
+  let svg=`<svg width="440" height="430" viewBox="0 0 440 430"><rect width="440" height="430" fill="${tc.bg}" rx="8"/><defs>${colors.map((c,i)=>`<filter id="glow${i}"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`).join('')}</defs>`;
+  // Grid
+  for(let lvl=1;lvl<=5;lvl++){
+    const pts=[];
+    for(let i=0;i<n;i++){const ang=Math.PI*2*i/n-Math.PI/2;const rr=r*lvl/5;pts.push(`${cx+rr*Math.cos(ang)},${cy+rr*Math.sin(ang)}`);}
+    svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="${tc.grid}" stroke-width="1" opacity="0.5"/>`;
+  }
+  // Axes & Labels
+  for(let i=0;i<n;i++){
+    const ang=Math.PI*2*i/n-Math.PI/2;const x=cx+r*Math.cos(ang),y=cy+r*Math.sin(ang);
+    svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${tc.grid}" stroke-width="1" opacity="0.5"/>`;
+    svg+=`<text x="${cx+(r+22)*Math.cos(ang)}" y="${cy+(r+22)*Math.sin(ang)}" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="${tc.text}" font-weight="700">${labels[i]}</text>`;
+  }
+  // Data polygons
+  majors.forEach((m,mi)=>{
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const sc=m.scores[dims[i].key]||5;const ang=Math.PI*2*i/n-Math.PI/2;
+      const rr=r*sc/10;pts.push(`${cx+rr*Math.cos(ang)},${cy+rr*Math.sin(ang)}`);
+    }
+    svg+=`<polygon points="${pts.join(' ')}" fill="${colors[mi]}22" stroke="${colors[mi]}" stroke-width="2.5" filter="url(#glow${mi})"/>`;
+    for(let i=0;i<n;i++){
+      const sc=m.scores[dims[i].key]||5;const ang=Math.PI*2*i/n-Math.PI/2;
+      const rr=r*sc/10;
+      svg+=`<circle cx="${cx+rr*Math.cos(ang)}" cy="${cy+rr*Math.sin(ang)}" r="5" fill="${colors[mi]}" stroke="white" stroke-width="2"/>`;
+    }
+  });
+  svg+='</svg>'; return svg;
+}
+
+/* ═══════════════ Single Radar Chart (for modal) ═══════════════ */
+function buildSingleRadar(m){
+  const labels=dims.map(d=>d.header); const n=labels.length;
+  const cx=110,cy=110,r=90;
+  const color='#6366f1';
+  const tc=getThemeColors();
+  let svg=`<svg width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="${tc.bg}" rx="8"/>`;
+  // Grid
+  for(let lvl=1;lvl<=5;lvl++){
+    const pts=[];
+    for(let i=0;i<n;i++){const ang=Math.PI*2*i/n-Math.PI/2;const rr=r*lvl/5;pts.push(`${cx+rr*Math.cos(ang)},${cy+rr*Math.sin(ang)}`);}
+    svg+=`<polygon points="${pts.join(' ')}" fill="none" stroke="${tc.grid}" stroke-width="1"/>`;
+  }
+  // Axes & Labels
+  for(let i=0;i<n;i++){
+    const ang=Math.PI*2*i/n-Math.PI/2;const x=cx+r*Math.cos(ang),y=cy+r*Math.sin(ang);
+    svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${tc.grid}" stroke-width="1"/>`;
+    svg+=`<text x="${cx+(r+16)*Math.cos(ang)}" y="${cy+(r+16)*Math.sin(ang)}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="${tc.text}" font-weight="700">${labels[i]}</text>`;
+  }
+  // Data polygon
+  const pts=[];
+  for(let i=0;i<n;i++){
+    const sc=m.scores[dims[i].key]||5;const ang=Math.PI*2*i/n-Math.PI/2;
+    const rr=r*sc/10;pts.push(`${cx+rr*Math.cos(ang)},${cy+rr*Math.sin(ang)}`);
+  }
+  svg+=`<polygon points="${pts.join(' ')}" fill="${color}22" stroke="${color}" stroke-width="2"/>`;
+  for(let i=0;i<n;i++){
+    const sc=m.scores[dims[i].key]||5;const ang=Math.PI*2*i/n-Math.PI/2;
+    const rr=r*sc/10;
+    svg+=`<circle cx="${cx+rr*Math.cos(ang)}" cy="${cy+rr*Math.sin(ang)}" r="4" fill="${color}" stroke="white" stroke-width="2"/>`;
+  }
+  svg+='</svg>'; return svg;
+}
+
+/* ═══════════════ 20-Year Trend Chart ═══════════════ */
+function buildTrendChart(m){
+  const history=m.trend_history;
+  if(!history){return '<p style="color:var(--muted)">暂无历史趋势数据</p>';}
+  const years=Object.keys(history).sort();
+  const values=years.map(y=>history[y]);
+  const minY=Math.floor(Math.min(...values)-0.5);
+  const maxY=Math.ceil(Math.max(...values)+0.5);
+  const rangeY=maxY-minY||1;
+  const W=700,H=380,padL=48,padR=60,padT=24,padB=36;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const tc=getThemeColors();
+
+  const toX=i=>padL+(i/(years.length-1))*plotW;
+  const toY=v=>padT+plotH-((v-minY)/rangeY)*plotH;
+
+  // Find key points: first, last, max, min
+  let maxIdx=0,minIdx=0;
+  values.forEach((v,i)=>{if(v>values[maxIdx])maxIdx=i;if(v<values[minIdx])minIdx=i;});
+  const keyPoints=new Set([0,values.length-1,maxIdx,minIdx]);
+
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg+=`<rect width="${W}" height="${H}" fill="${tc.bg}" rx="8"/>`;
+
+  // Y-axis grid lines + labels
+  const yStep=Math.ceil(rangeY/5)||1;
+  for(let v=Math.ceil(minY);v<=maxY;v+=yStep){
+    svg+=`<text x="${padL-8}" y="${toY(v)+4}" text-anchor="end" font-size="11" fill="${tc.text}">${v.toFixed(1)}</text>`;
+    svg+=`<line x1="${padL}" y1="${toY(v)}" x2="${W-padR}" y2="${toY(v)}" stroke="${tc.grid}" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>`;
+  }
+
+  // Policy milestone lines (subtle, no text to avoid clutter)
+  const milestones=[2008,2014,2015,2018,2020,2022];
+  const milestoneLabels=['4万亿','互联网+','中国制造2025','贸易战','碳中和','AI爆发'];
+  milestones.forEach((yr,idx)=>{
+    const i=years.indexOf(String(yr));
+    if(i>=0){
+      svg+=`<line x1="${toX(i)}" y1="${padT}" x2="${toX(i)}" y2="${H-padB}" stroke="${tc.grid}" stroke-width="1" stroke-dasharray="3,5" opacity="0.4"/>`;
+      // Place label at bottom, alternating rows to avoid overlap
+      const row=idx%2;
+      svg+=`<text x="${toX(i)}" y="${H-padB+14+row*14}" text-anchor="middle" font-size="9" fill="${tc.text}" opacity="0.6">${milestoneLabels[idx]}</text>`;
+    }
+  });
+
+  // X-axis labels — every 5 years
+  years.forEach((y,i)=>{
+    if(i%5===0||i===years.length-1)svg+=`<text x="${toX(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${tc.text}">${y}</text>`;
+  });
+
+  // Data line
+  let pathD=`M${toX(0)} ${toY(values[0])}`;
+  for(let i=1;i<values.length;i++)pathD+=` L${toX(i)} ${toY(values[i])}`;
+  svg+=`<path d="${pathD}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linejoin="round"/>`;
+
+  // Gradient fill
+  svg+=`<defs><linearGradient id="tgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.2"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0.02"/></linearGradient></defs>`;
+  svg+=`<path d="${pathD} L${toX(values.length-1)} ${toY(minY)} L${toX(0)} ${toY(minY)} Z" fill="url(#tgrad)"/>`;
+
+  // Data points: small dots for all, labeled dots only for key points
+  values.forEach((v,i)=>{
+    const isKey=keyPoints.has(i);
+    if(isKey){
+      // Large dot + label for key points
+      svg+=`<circle cx="${toX(i)}" cy="${toY(v)}" r="5" fill="#6366f1" stroke="${tc.bg}" stroke-width="2.5"/>`;
+      // Stagger label position: even index above, odd index below
+      let labelY,anchor;
+      if(i===maxIdx){labelY=toY(v)-12;anchor='middle';}
+      else if(i===minIdx){labelY=toY(v)+16;anchor='middle';}
+      else if(i%2===0){labelY=toY(v)-10;anchor='middle';}
+      else{labelY=toY(v)+16;anchor='middle';}
+      // For last point, always place to the right to avoid overlap
+      if(i===values.length-1){
+        svg+=`<text x="${toX(i)+8}" y="${toY(v)+4}" text-anchor="start" font-size="11" fill="#6366f1" font-weight="800">${v}</text>`;
+      } else {
+        svg+=`<text x="${toX(i)}" y="${labelY}" text-anchor="${anchor}" font-size="10" fill="#6366f1" font-weight="700">${v}</text>`;
+      }
+    } else {
+      // Small dot only
+      svg+=`<circle cx="${toX(i)}" cy="${toY(v)}" r="2.5" fill="${tc.bg}" stroke="#6366f1" stroke-width="1.5"/>`;
+    }
+  });
+
+  svg+='</svg>';
+  return `<div style="text-align:center;font-size:.8rem;color:var(--muted);margin-bottom:4px">虚线标注关键产业政策节点 | 仅标注首/尾/最高/最低点</div>${svg}`;
+}
+
+/* ═══════════════ Multi-Major 20-Year Trend Chart ═══════════════ */
+function buildMultiTrendChart(majors){
+  if(!majors||majors.length<2)return '<p style="color:var(--muted);text-align:center;padding:16px">需要至少2个专业才能绘制对比趋势图</p>';
+  const allYears=new Set();
+  const validMajors=[];
+  majors.forEach(m=>{
+    if(m.trend_history&&Object.keys(m.trend_history).length>0){
+      validMajors.push(m);
+      Object.keys(m.trend_history).forEach(y=>allYears.add(y));
+    }
+  });
+  if(validMajors.length<2)return '<p style="color:var(--muted);text-align:center;padding:16px">所选专业缺少趋势数据</p>';
+  const years=Array.from(allYears).sort();
+  const colors=['#6366f1','#ef4444','#10b981','#f59e0b'];
+
+  // Global min/max
+  let minV=Infinity,maxV=-Infinity;
+  validMajors.forEach(m=>{
+    years.forEach(y=>{
+      const v=m.trend_history[y];
+      if(v!==undefined){minV=Math.min(minV,v);maxV=Math.max(maxV,v);}
+    });
+  });
+  minV=Math.floor(minV-0.5);maxV=Math.ceil(maxV+0.5);
+  const rangeY=maxV-minV||1;
+
+  const W=760,H=440,padL=56,padR=34,padT=32,padB=52;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const tc=getThemeColors();
+
+  const toX=i=>padL+(i/(years.length-1))*plotW;
+  const toY=v=>padT+plotH-((v-minV)/rangeY)*plotH;
+
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  svg+=`<rect width="${W}" height="${H}" fill="${tc.bg}" rx="8"/>`;
+
+  // Y-axis grid
+  const yStep=Math.ceil(rangeY/5)||1;
+  for(let v=Math.ceil(minV);v<=maxV;v+=yStep){
+    svg+=`<text x="${padL-10}" y="${toY(v)+4}" text-anchor="end" font-size="11" fill="${tc.text}" font-weight="600">${v.toFixed(1)}</text>`;
+    svg+=`<line x1="${padL}" y1="${toY(v)}" x2="${W-padR}" y2="${toY(v)}" stroke="${tc.grid}" stroke-width="1" stroke-dasharray="4,4" opacity="0.45"/>`;
+  }
+
+  // Policy milestones
+  const milestones=[{yr:2008,label:'4万亿'},{yr:2014,label:'互联网+'},{yr:2015,label:'中国制造2025'},{yr:2018,label:'贸易战'},{yr:2020,label:'碳中和'},{yr:2022,label:'AI爆发'}];
+  milestones.forEach((ms,idx)=>{
+    const i=years.indexOf(String(ms.yr));
+    if(i>=0){
+      svg+=`<line x1="${toX(i)}" y1="${padT}" x2="${toX(i)}" y2="${H-padB}" stroke="${tc.grid}" stroke-width="1" stroke-dasharray="3,6" opacity="0.35"/>`;
+      const row=idx%2;
+      svg+=`<text x="${toX(i)}" y="${H-padB+14+row*14}" text-anchor="middle" font-size="9" fill="${tc.text}" opacity="0.55">${ms.label}</text>`;
+    }
+  });
+
+  // X-axis (every 5 years)
+  years.forEach((y,i)=>{
+    if(i%5===0||i===years.length-1)svg+=`<text x="${toX(i)}" y="${H-14}" text-anchor="middle" font-size="11" fill="${tc.text}">${y}</text>`;
+  });
+  svg+=`<text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="10" fill="${tc.text}" opacity="0.5">年份</text>`;
+
+  // Draw each major's trend line
+  validMajors.forEach((m,mi)=>{
+    const color=colors[mi];
+    const dataPoints=[];
+    years.forEach((y,i)=>{
+      const v=m.trend_history[y];
+      if(v!==undefined)dataPoints.push({i,v});
+    });
+
+    // Line path
+    let pathD='';
+    dataPoints.forEach((dp,j)=>{
+      pathD+=`${j===0?'M':'L'}${toX(dp.i)} ${toY(dp.v)}`;
+    });
+    svg+=`<path d="${pathD}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>`;
+
+    // Data dots
+    dataPoints.forEach((dp,j)=>{
+      const isFirst=dp.i===dataPoints[0].i;
+      const isLast=dp.i===dataPoints[dataPoints.length-1].i;
+      if(isFirst||isLast){
+        svg+=`<circle cx="${toX(dp.i)}" cy="${toY(dp.v)}" r="4.5" fill="${color}" stroke="${tc.bg}" stroke-width="2"/>`;
+        const lx=isFirst?toX(dp.i)-10:toX(dp.i)+10;
+        const anchor=isFirst?'end':'start';
+        svg+=`<text x="${lx}" y="${toY(dp.v)+4}" text-anchor="${anchor}" font-size="10" fill="${color}" font-weight="700">${m.name.substring(0,4)} ${dp.v}</text>`;
+      } else {
+        svg+=`<circle cx="${toX(dp.i)}" cy="${toY(dp.v)}" r="2.2" fill="${color}" stroke="${tc.bg}" stroke-width="1" opacity="0.7"/>`;
+      }
+    });
+  });
+
+  svg+='</svg>';
+
+  // Build legend
+  const legend=validMajors.map((m,i)=>`
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:${colors[i]}"></span>
+      <span>${m.name}</span>
+    </div>`).join('');
+
+  return `
+    <div style="text-align:center;font-size:.82rem;color:var(--muted);margin-bottom:8px">
+      📅 多专业20年热度趋势对比 (2005-2025) — 虚线标注关键产业政策节点
+    </div>
+    <div class="multi-trend-chart-wrap">${svg}</div>
+    <div class="multi-trend-legend">${legend}</div>`;
+}
+
+/* ═══════════════ Similar Majors ═══════════════ */
+function getSimilar(mid){
+  const m=allMajors.find(x=>x.id===mid); if(!m)return[];
+  const candidates=allMajors.filter(x=>x.id!==mid).map(x=>{
+    let sim=0;
+    // Same category bonus
+    if(x.category===m.category)sim+=3;
+    // Same subcategory prefix bonus
+    const sub1=(m.subcategory||'').substring(0,2);
+    const sub2=(x.subcategory||'').substring(0,2);
+    if(sub1===sub2)sim+=2;
+    // Score profile similarity (cosine-like)
+    const dKeys=['edu','emp','sal','env','comf','stab'];
+    let dot=0,norm1=0,norm2=0;
+    dKeys.forEach(k=>{const a=m.scores[k]||5,b=x.scores[k]||5;dot+=a*b;norm1+=a*a;norm2+=b*b;});
+    sim+=dot/(Math.sqrt(norm1)*Math.sqrt(norm2))*3;
+    // Same trend
+    if(x.trend===m.trend)sim+=0.5;
+    return {id:x.id,name:x.name,category:x.category,subcategory:x.subcategory||'',sim};
+  });
+  candidates.sort((a,b)=>b.sim-a.sim);
+  return candidates.slice(0,6);
+}
+
+/* ═══════════════ Ranking Refresh ═══════════════ */
+let rankController=null;
+async function refreshRanking(){
+  const container=document.getElementById('rankingContainer');
+  container.innerHTML=Array.from({length:8},()=>`
+    <div class="skel-row"><div class="skeleton skel-rank"></div><div class="skeleton skel-name"></div><div class="skeleton skel-sub"></div><div class="skeleton skel-badge"></div><div class="skeleton skel-score"></div></div>
+  `).join('');
+  const ws=dims.map(d=>currentWeights[d.key]||1).join(',');
+  let url=`/api/score?weights=${ws}`;
+  if(currentCat&&currentCat!=='全部')url+=`&category=${encodeURIComponent(currentCat)}`;
+  // Cancel previous in-flight ranking request
+  if(rankController){rankController.abort();}
+  rankController=new AbortController();
+  try{
+    const resp=await fetch(url,{signal:rankController.signal});
+    const results=await resp.json();
+    if(results.error){container.innerHTML=`<div class="empty">${results.error}</div>`;return;}
+    allRankResults=results;
+    // Update category banner
+    const banner=document.getElementById('catBanner');
+    if(currentCat&&currentCat!=='全部'){
+      banner.classList.add('show');
+      document.getElementById('catBannerText').textContent=`当前筛选: ${currentCat}`;
+      document.getElementById('catBannerCount').textContent=`${results.length} 个专业`;
+    } else {
+      banner.classList.remove('show');
+    }
+    document.getElementById('rankSearch').value='';
+    container.innerHTML=renderRankList(results);
+    requestAnimationFrame(()=>animateScores());
+  }catch(e){
+    if(e.name==='AbortError')return;
+    container.innerHTML='<div class="empty">加载失败，请检查网络连接</div>';
+  }
+}
+function filterRanking(){
+  const q=document.getElementById('rankSearch').value.toLowerCase();
+  const filtered=q?allRankResults.filter(m=>m.name.toLowerCase().includes(q)||m.subcategory.toLowerCase().includes(q)||(m.intro||'').toLowerCase().includes(q)):allRankResults;
+  document.getElementById('rankingContainer').innerHTML=renderRankList(filtered);
+  animateScores();
+}
+/* ═══════════════ Score Animation ═══════════════ */
+function animateScores(){
+  document.querySelectorAll('.rank-final [data-target]').forEach(el=>{
+    const target=parseFloat(el.dataset.target);
+    if(isNaN(target))return;
+    let cur=0; const dur=600,start=performance.now();
+    function tick(now){
+      const p=Math.min((now-start)/dur,1);
+      const eased=1-Math.pow(1-p,3); // ease-out
+      cur=target*eased;
+      el.textContent=cur.toFixed(1);
+      if(p<1)requestAnimationFrame(tick);
+      else el.textContent=target.toFixed(1);
+    }
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ═══════════════ Tab Navigation Helper ═══════════════ */
+function switchToExplore(){
+  document.querySelectorAll('#navTabs .nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('#navTabs [data-tab="explore"]').classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-explore').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ═══════════════ Back to Top ═══════════════ */
+window.addEventListener('scroll',()=>{
+  const btn=document.getElementById('backTop');
+  if(btn)btn.classList.toggle('show',window.scrollY>400);
+});
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('backTop')?.classList.remove('show');
+});
+
+/* ═══════════════ Export CSV ═══════════════ */
+function exportCSV(){
+  const header='排名,专业名称,分类,总分,升学,就业,薪资,环境,舒适,稳定,趋势,AI风险\n';
+  const rows=allRankResults.map(m=>`${m.rank},"${m.name}","${m.category}",${m.final_score.toFixed(1)},${m.scores.edu},${m.scores.emp},${m.scores.sal},${m.scores.env},${m.scores.comf},${m.scores.stab},${m.trend||'stable'},${m.ai_risk||5}`).join('\n');
+  const csv='﻿'+header+rows;
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='major-ranking.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ═══════════════ Sources Tab ═══════════════ */
+async function loadSources(){
+  try{
+    const resp=await fetch('/api/sources'); const data=await resp.json();
+    document.getElementById('sourcesGrid').innerHTML=data.sources.map(s=>`
+      <div class="source-card"><b>${s.name}</b><p>${s.desc}</p></div>`).join('');
+    document.getElementById('findingsList').innerHTML=(data.key_findings||[]).map(f=>`<li>${f}</li>`).join('');
+    document.getElementById('rubricGrid').innerHTML=dims.map(d=>`
+      <div class="source-card" style="border-left-color:var(--accent)">
+        <b>${d.icon} ${d.header} — ${d.label}</b>
+        <p>${(d.rubric||{}).desc||''}</p>
+        <p style="margin-top:4px;font-size:.82rem"><span style="color:var(--success)">▲高:</span> ${(d.rubric||{}).high||''}</p>
+        <p style="font-size:.82rem"><span style="color:var(--warning)">◆中:</span> ${(d.rubric||{}).mid||''}</p>
+        <p style="font-size:.82rem"><span style="color:var(--danger)">▼低:</span> ${(d.rubric||{}).low||''}</p>
+      </div>`).join('');
+  }catch(e){console.error(e);}
+}
+</script>
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">⬆</button>
+</body>
+</html>

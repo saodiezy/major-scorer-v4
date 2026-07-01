@@ -1,0 +1,19 @@
+# Test artifacts
+test_*.json
+/tmp/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Backup files (keep only the canonical v5_backup)
+majors_full_v5_backup_v2.json
